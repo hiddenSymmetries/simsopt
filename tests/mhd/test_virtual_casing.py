@@ -231,8 +231,8 @@ class VirtualCasingTests(unittest.TestCase):
         """
         filename = os.path.join(TEST_DIR, 'wout_20220102-01-053-003_QH_nfp4_aspect6p5_beta0p05_iteratedWithSfincs_reference.nc')
         vmec = Vmec(filename)
-        src_nphi = 48
-        src_ntheta = 12
+        src_nphi = 96
+        src_ntheta = 24
         vc = VirtualCasing.from_vmec(vmec, src_nphi=src_nphi, src_ntheta=src_ntheta, use_stellsym=False)
         Bn_flipped = -np.rot90(np.rot90(vc.B_external_normal))
         Bn_flipped = np.roll(np.roll(Bn_flipped, 1, axis=0), 1, axis=1)
