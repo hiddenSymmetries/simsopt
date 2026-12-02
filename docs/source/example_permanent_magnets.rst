@@ -109,7 +109,8 @@ and instruct it to evaluate the field on the surface:
 .. code-block::
 
   net_poloidal_current_Amperes = 3.7713e+6
-  mu0 = 4 * np.pi * 1e-7
+  from scipy import constants
+  mu0 = constants.mu_0
   RB = mu0 * net_poloidal_current_Amperes / (2 * np.pi)
   bs = ToroidalField(R0=1, B0=RB)
   bs.set_points(s.gamma().reshape((-1, 3)))

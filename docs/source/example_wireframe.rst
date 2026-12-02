@@ -142,7 +142,8 @@ axis of the plasma equilibrium::
                   nphi=plas_nPhi, ntheta=plas_nTheta, range='half period')
   
   # Calculate the required net poloidal current and set it as a constraint
-  mu0 = 4.0 * np.pi * 1e-7
+  from scipy import constants
+  mu0 = constants.mu_0
   pol_cur = -2.0*np.pi*surf_plas.get_rc(0,0)*field_on_axis/mu0
   wf.set_poloidal_current(pol_cur)
 
@@ -502,7 +503,8 @@ Next, a set of planar TF coils is initialized on the wireframe using the
 :obj:`~simsopt.geo.ToroidalWireframe.add_tfcoil_currents` method::
 
   # Calculate the required net poloidal current
-  mu0 = 4.0 * np.pi * 1e-7
+  from scipy import constants
+  mu0 = constants.mu_0
   pol_cur = -2.0*np.pi*surf_plas.get_rc(0,0)*field_on_axis/mu0
   
   # Initialize the wireframe with a set of planar TF coils

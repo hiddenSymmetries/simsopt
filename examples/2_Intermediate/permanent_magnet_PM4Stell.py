@@ -20,6 +20,7 @@ import time
 
 from matplotlib import pyplot as plt
 import numpy as np
+from scipy import constants
 
 from simsopt.field import BiotSavart, DipoleField, Coil
 from simsopt.geo import SurfaceRZFourier, PermanentMagnetGrid
@@ -140,7 +141,7 @@ pol_vectors[:, :, 2] = mag_data.pol_z
 
 # Using m_maxima functionality to try out unrealistically strong magnets
 B_max = 5  # 5 Tesla!!!!
-mu0 = 4 * np.pi * 1e-7
+mu0 = constants.mu_0
 m_maxima = B_max / mu0
 kwargs_geo = {"pol_vectors": pol_vectors, "m_maxima": m_maxima, "downsample": downsample}
 

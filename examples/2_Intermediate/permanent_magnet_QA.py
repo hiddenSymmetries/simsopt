@@ -35,6 +35,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+from scipy import constants
 
 from simsopt.field import BiotSavart, DipoleField
 from simsopt.geo import PermanentMagnetGrid, SurfaceRZFourier, curves_to_vtk
@@ -170,7 +171,7 @@ except ValueError:
 
 # Print effective permanent magnet volume
 B_max = 1.465
-mu0 = 4 * np.pi * 1e-7
+mu0 = constants.mu_0
 M_max = B_max / mu0
 dipoles = pm_opt.m_proxy.reshape(pm_opt.ndipoles, 3)
 print('Volume of permanent magnets is = ', np.sum(np.sqrt(np.sum(dipoles ** 2, axis=-1))) / M_max)

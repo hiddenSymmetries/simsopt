@@ -23,6 +23,7 @@ illustration of performing permanent magnet optimization in SIMSOPT.
 
 from pathlib import Path
 import numpy as np
+from scipy import constants
 from simsopt.field import DipoleField, ToroidalField
 from simsopt.geo import PermanentMagnetGrid, SurfaceRZFourier
 from simsopt.solve import GPMO
@@ -47,7 +48,7 @@ s = SurfaceRZFourier.from_wout(surface_filename, range="half period", nphi=nphi,
 
 # Ampere's law for a purely toroidal field: 2 pi R B0 = mu0 I
 net_poloidal_current_Amperes = 3.7713e+6
-mu0 = 4 * np.pi * 1e-7
+mu0 = constants.mu_0
 RB = mu0 * net_poloidal_current_Amperes / (2 * np.pi)
 bs = ToroidalField(R0=1, B0=RB)
 bs.set_points(s.gamma().reshape((-1, 3)))
