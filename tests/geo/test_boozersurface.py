@@ -1,6 +1,7 @@
 import unittest
 
 import numpy as np
+from scipy import constants
 from simsopt.field.coil import coils_via_symmetries
 from simsopt.geo.boozersurface import BoozerSurface
 from simsopt.field.biotsavart import BiotSavart
@@ -90,7 +91,7 @@ class BoozerSurfaceTests(unittest.TestCase):
         iota = -0.3
         x = np.concatenate((s.get_dofs(), [iota]))
         if optimize_G:
-            x = np.concatenate((x, [2.*np.pi*current_sum*(4*np.pi*10**(-7)/(2 * np.pi))]))
+            x = np.concatenate((x, [2.*np.pi*current_sum*(constants.mu_0/(2 * np.pi))]))
         f0, J0 = fun(x, derivatives=1, constraint_weight=weight, optimize_G=optimize_G)
         h = np.random.uniform(size=x.shape)-0.5
         Jex = J0@h
@@ -127,7 +128,7 @@ class BoozerSurfaceTests(unittest.TestCase):
         x = np.concatenate((s.get_dofs(), [iota]))
         if optimize_G:
             x = np.concatenate(
-                (x, [2.*np.pi*current_sum*(4*np.pi*10**(-7)/(2 * np.pi))]))
+                (x, [2.*np.pi*current_sum*(constants.mu_0/(2 * np.pi))]))
 
         f0, J0, H0 = fun(x, derivatives=2, optimize_G=optimize_G)
         h1 = np.random.uniform(size=x.shape)-0.5
@@ -179,7 +180,7 @@ class BoozerSurfaceTests(unittest.TestCase):
         x = np.concatenate((s.get_dofs(), [iota]))
         if optimize_G:
             x = np.concatenate(
-                (x, [2.*np.pi*current_sum*(4*np.pi*10**(-7)/(2 * np.pi))]))
+                (x, [2.*np.pi*current_sum*(constants.mu_0/(2 * np.pi))]))
         xl = np.concatenate((x, lm))
         res0, dres0 = boozer_surface.boozer_exact_constraints(
             xl, derivatives=1, optimize_G=optimize_G)
@@ -262,7 +263,7 @@ class BoozerSurfaceTests(unittest.TestCase):
         boozer_surface = BoozerSurface(bs, s, ar, ar_target)
 
         if optimize_G:
-            G = 2.*np.pi*current_sum*(4*np.pi*10**(-7)/(2 * np.pi))
+            G = 2.*np.pi*current_sum*(constants.mu_0/(2 * np.pi))
         else:
             G = None
 
@@ -391,7 +392,7 @@ class BoozerSurfaceTests(unittest.TestCase):
         boozer_surface = BoozerSurface(bs, s, tf, tf_target)
 
         iota = -0.4
-        G = 2.*np.pi*current_sum*(4*np.pi*10**(-7)/(2 * np.pi)) if optimize_G else None
+        G = 2.*np.pi*current_sum*(constants.mu_0/(2 * np.pi)) if optimize_G else None
 
         cw = (s.quadpoints_phi.size * s.quadpoints_theta.size * 3)
         
@@ -443,7 +444,7 @@ class BoozerSurfaceTests(unittest.TestCase):
         boozer_surface = BoozerSurface(bs, s, tf, tf_target)
 
         iota = -0.4
-        G = 2.*np.pi*current_sum*(4*np.pi*10**(-7)/(2 * np.pi)) if optimize_G else None
+        G = 2.*np.pi*current_sum*(constants.mu_0/(2 * np.pi)) if optimize_G else None
 
         cw = (s.quadpoints_phi.size * s.quadpoints_theta.size * 3)
         
@@ -534,7 +535,7 @@ class BoozerSurfaceTests(unittest.TestCase):
         boozer_surface = BoozerSurface(bs, s, ar, ar_target)
 
         iota = -0.4
-        G = 2.*np.pi*current_sum*(4*np.pi*10**(-7)/(2 * np.pi))
+        G = 2.*np.pi*current_sum*(constants.mu_0/(2 * np.pi))
 
         # First run LBFGS to get a good initial guess
         cw = (s.quadpoints_phi.size * s.quadpoints_theta.size * 3)
