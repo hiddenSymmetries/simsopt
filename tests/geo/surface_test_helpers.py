@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import numpy as np
+from scipy import constants
 from simsopt.configs import get_data
 from simsopt.field import  BiotSavart
 from simsopt.geo import Volume, Area, ToroidalFlux, SurfaceXYZFourier, SurfaceRZFourier, SurfaceXYZTensorFourier, BoozerSurface, AspectRatio
@@ -87,7 +88,7 @@ def get_boozer_surface(label="Volume", nphi=None, ntheta=None, boozer_type='exac
     base_curves, base_currents, ma, nfp, bs = get_data("ncsx")
     
     current_sum = nfp * sum(abs(c.get_value()) for c in base_currents)
-    G0 = 2. * np.pi * current_sum * (4 * np.pi * 10**(-7) / (2 * np.pi)) if optimize_G else None
+    G0 = 2. * np.pi * current_sum * (constants.mu_0 / (2 * np.pi)) if optimize_G else None
 
     # currents need to be fixed if optimize_G is None
     if optimize_G is False:

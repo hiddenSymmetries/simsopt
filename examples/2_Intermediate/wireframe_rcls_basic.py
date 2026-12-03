@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import time
 import numpy as np
+from scipy import constants
 import matplotlib.pyplot as pl
 from simsopt.util import in_github_actions
 from simsopt.geo import SurfaceRZFourier, ToroidalWireframe
@@ -59,7 +60,7 @@ surf_wf.extend_via_projected_normal(wf_surf_dist)
 wf = ToroidalWireframe(surf_wf, wf_n_phi, wf_n_theta)
 
 # Calculate the required net poloidal current and set it as a constraint
-mu0 = 4.0 * np.pi * 1e-7
+mu0 = constants.mu_0
 pol_cur = -2.0*np.pi*surf_plas.get_rc(0, 0)*field_on_axis/mu0
 wf.set_poloidal_current(pol_cur)
 

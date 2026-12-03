@@ -2,6 +2,7 @@
 
 import os
 import numpy as np
+from scipy import constants
 from simsopt.configs import get_data
 from simsopt.field import BiotSavart
 from simsopt.geo import BoozerSurface, boozer_surface_residual, ToroidalFlux, Area, SurfaceXYZTensorFourier
@@ -22,7 +23,7 @@ print("================================")
 base_curves, base_currents, ma, nfp, bs = get_data("ncsx")
 bs_tf = BiotSavart(bs.coils)
 current_sum = nfp * sum(abs(c.get_value()) for c in base_currents)
-G0 = 2. * np.pi * current_sum * (4 * np.pi * 10**(-7) / (2 * np.pi))
+G0 = 2. * np.pi * current_sum * (constants.mu_0 / (2 * np.pi))
 
 mpol = 5  # try increasing this to 8 or 10 for smoother surfaces
 ntor = 5  # try increasing this to 8 or 10 for smoother surfaces

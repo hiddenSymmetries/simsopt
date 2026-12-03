@@ -21,6 +21,7 @@ import os
 from pathlib import Path
 import time
 import numpy as np
+from scipy import constants
 import matplotlib.pyplot as pl
 from simsopt.geo import SurfaceRZFourier, ToroidalWireframe
 from simsopt.geo import PortSet, CircularPort
@@ -105,7 +106,7 @@ ports = ports.repeat_via_symmetries(surf_wf.nfp, True)
 wf.constrain_colliding_segments(ports.collides, gap=port_gap)
 
 # Calculate the required net poloidal current and set it as a constraint
-mu0 = 4.0 * np.pi * 1e-7
+mu0 = constants.mu_0
 pol_cur = -2.0*np.pi*surf_plas.get_rc(0, 0)*field_on_axis/mu0
 wf.set_poloidal_current(pol_cur)
 

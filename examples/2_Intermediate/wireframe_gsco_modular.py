@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import time
 import numpy as np
+from scipy import constants
 import matplotlib.pyplot as pl
 from simsopt.geo import SurfaceRZFourier, ToroidalWireframe
 from simsopt.solve import optimize_wireframe
@@ -84,7 +85,7 @@ surf_wf = SurfaceRZFourier.from_nescoil_input(filename_wf_surf, 'current')
 wf = ToroidalWireframe(surf_wf, wf_n_phi, wf_n_theta)
 
 # Calculate the required net poloidal current
-mu0 = 4.0 * np.pi * 1e-7
+mu0 = constants.mu_0
 pol_cur = -2.0*np.pi*surf_plas.get_rc(0, 0)*field_on_axis/mu0
 
 # Initialize the wireframe with a set of planar TF coils

@@ -25,6 +25,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+from scipy import constants
 from matplotlib import pyplot as plt
 
 from simsopt.field import BiotSavart, DipoleField
@@ -186,7 +187,7 @@ pm_opt.m = np.ravel(m_history[:, :, min_ind])
 
 # Print effective permanent magnet volume
 B_max = 1.465
-mu0 = 4 * np.pi * 1e-7
+mu0 = constants.mu_0
 M_max = B_max / mu0
 dipoles = pm_opt.m.reshape(pm_opt.ndipoles, 3)
 print('Volume of permanent magnets is = ', np.sum(np.sqrt(np.sum(dipoles ** 2, axis=-1))) / M_max)

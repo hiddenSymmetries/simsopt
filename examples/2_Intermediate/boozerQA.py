@@ -2,6 +2,7 @@
 
 import os
 import numpy as np
+from scipy import constants
 from scipy.optimize import minimize
 
 from simsopt.configs import get_data
@@ -42,7 +43,7 @@ base_curves, base_currents, ma, nfp, bs  = get_data("ncsx")
 all_curves = [c.curve for c in bs.coils]
 bs_tf = BiotSavart(bs.coils)
 current_sum = nfp * sum(abs(c.get_value()) for c in base_currents)
-G0 = 2. * np.pi * current_sum * (4 * np.pi * 10**(-7) / (2 * np.pi))
+G0 = 2. * np.pi * current_sum * (constants.mu_0 / (2 * np.pi))
 
 ## COMPUTE THE INITIAL SURFACE ON WHICH WE WANT TO OPTIMIZE FOR QA##
 # Resolution details of surface on which we optimize for qa

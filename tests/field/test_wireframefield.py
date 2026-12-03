@@ -1,6 +1,7 @@
 import unittest
 from pathlib import Path
 import numpy as np
+from scipy import constants
 from simsopt.geo import CurveXYZFourier, SurfaceRZFourier, ToroidalWireframe
 from simsopt.field import WireframeField, enclosed_current
 from simsopt.objectives import SquaredFlux
@@ -66,7 +67,7 @@ class WireframeFieldTests(unittest.TestCase):
         self.assertTrue(test_wf.check_constraints())
 
         pts_test = np.zeros((1, 3))
-        B_analytic = np.array([0, 0, 8*1e-7*curr])
+        B_analytic = np.array([0, 0, 8*(constants.mu_0 / (4 * np.pi))*curr])
         dBdX_analytic = np.zeros((3, 3))
 
         field_wf = WireframeField(test_wf)
@@ -120,7 +121,7 @@ class WireframeFieldTests(unittest.TestCase):
         test_pts[:, 2] = ztest[:]
 
         # Analytic field at each test point
-        modB = -2*1e-7*curr/rtest
+        modB = -2*(constants.mu_0 / (4 * np.pi))*curr/rtest
         B_analytic = np.zeros((n_test_pts, 3))
         B_analytic[:, 0] = -modB*np.sin(ptest)
         B_analytic[:, 1] = modB*np.cos(ptest)

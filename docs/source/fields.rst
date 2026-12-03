@@ -36,7 +36,7 @@ implementation of the Biot-Savart law
 
   B(\mathbf{x}) = \frac{\mu_0}{4\pi} \sum_{k=1}^{n_\mathrm{coils}} I_k \int_0^1 \frac{(\Gamma_k(\phi)-\mathbf{x})\times \Gamma_k'(\phi)}{\|\Gamma_k(\phi)-\mathbf{x}\|^3} d\phi
 
-where :math:`\mu_0=4\pi \times 10^{-7}` is the vacuum permitivity,
+where :math:`\mu_0 \approx 4\pi \times 10^{-7}` is the vacuum permeability,
 :math:`\Gamma_k` is the position vector of coil :math:`k`, and :math:`I_k`
 indicates the electric currents.
 
