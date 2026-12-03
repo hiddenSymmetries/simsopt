@@ -2,9 +2,16 @@ import functools
 
 import jax
 import numpy as np
-jax.config.update('jax_platform_name', 'cpu')
 from jax import jit as jaxjit
+
 from .config import parameters
+
+
+if not any(
+    jax.config.values.get(key)
+    for key in ("jax_platforms", "jax_platform_name", "jax_default_device")
+):
+    jax.config.update("jax_platform_name", "cpu")
 
 
 def _copy_numpy_leaves(x):
