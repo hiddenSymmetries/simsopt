@@ -130,6 +130,33 @@ class BiotSavart(sopp.BiotSavart, MagneticField):
 
         return res
 
+    def B_and_dB_and_d2B_vjp(self, v, vgrad, vgradgrad):
+        r"""
+        Same as :obj:`simsopt.field.biotsavart.BiotSavart.B_and_dB_vjp` but also returns the vector Jacobian product for :math:`\nabla\nabla B`, i.e. the third entry of the returned tuple is
+
+        .. math::
+
+            \{ \sum_{i=1}^{n} {\mathbf{v}_\mathrm{gradgrad}}_i \cdot \partial_{\mathbf{c}_k} \nabla\nabla \mathbf{B}_i \}_k.
+
+        ``vgradgrad`` has the shape of :obj:`d2B_by_dXdX`, ``(n, 3, 3, 3)``.
+        Because :math:`\nabla\nabla B` is symmetric in its two derivative
+        indices, only the part of ``vgradgrad`` symmetric in its second and
+        third index contributes.
+        """
+        coils = self._coils
+        gammas = [coil.curve.gamma() for coil in coils]
+        gammadashs = [coil.curve.gammadash() for coil in coils]
+        currents = [coil.current.get_value() for coil in coils]
+        res_gamma = [np.zeros_like(gamma) for gamma in gammas]
+        res_gammadash = [np.zeros_like(gammadash) for gammadash in gammadashs]
+        sopp.biot_savart_d2B_vjp_graph(self.get_points_cart_ref(), gammas, gammadashs, currents, vgradgrad,
+                                       res_gamma, res_gammadash)
+        res_current = [np.sum(vgradgrad * d3B) for d3B in self._d3B_by_dXdXdcoilcurrents_ref()]
+        return (
+            *self.B_and_dB_vjp(v, vgrad),
+            sum([coils[i].vjp(res_gamma[i], res_gammadash[i], np.asarray([res_current[i]])) for i in range(len(coils))])
+        )
+
     def B_vjp(self, v):
         r"""
         Assume the field was evaluated at points :math:`\mathbf{x}_i, i\in \{1, \ldots, n\}` and denote the value of the field at those points by

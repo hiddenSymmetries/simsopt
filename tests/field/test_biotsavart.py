@@ -142,6 +142,45 @@ class Testing(unittest.TestCase):
             assert err_new < 0.55 * err
             err = err_new
 
+    def test_d2BdXdX_by_dcoilcoeff_reverse_taylortest(self):
+        """
+        Taylor test of the third output of `B_and_dB_and_d2B_vjp` with respect
+        to the shape and current dofs of two coils, for a random adjoint. The
+        point count is odd, so the last SIMD batch is only partly filled.
+        """
+        rng = np.random.default_rng(1)
+        curves = [get_curve(), get_curve(num_quadrature_points=150)]
+        curves[1].x = curves[1].x + 0.03 * rng.standard_normal(curves[1].x.shape)
+        bs = BiotSavart([Coil(curves[0], Current(1e4)), Coil(curves[1], Current(-3e4))])
+        bs.set_points(random_points_away_from_coils(rng, curves))
+        v = rng.standard_normal((NPOINTS, 3))
+        vgrad = rng.standard_normal((NPOINTS, 3, 3))
+        vgradgrad = rng.standard_normal((NPOINTS, 3, 3, 3))
+        res = bs.B_and_dB_and_d2B_vjp(v, vgrad, vgradgrad)
+        for with_d2B, without_d2B in zip(res, bs.B_and_dB_vjp(v, vgrad)):
+            np.testing.assert_array_equal(with_d2B(bs), without_d2B(bs))
+
+        # d2B_by_dXdX is symmetric in its derivative indices, so the
+        # antisymmetric part of the adjoint drops out.
+        scale = np.abs(res[2](bs)).max()
+        antisymmetric = vgradgrad - vgradgrad.transpose((0, 2, 1, 3))
+        assert np.abs(bs.B_and_dB_and_d2B_vjp(v, vgrad, antisymmetric)[2](bs)).max() < 1e-13 * scale
+
+        x = bs.x
+        h = rng.standard_normal(x.shape)
+        dJ_dh = np.sum(res[2](bs) * h)
+        err = 1e6
+        for i in range(8, 13):
+            eps = 0.5**i
+            bs.x = x + eps * h
+            Jp = np.sum(vgradgrad * bs.d2B_by_dXdX())
+            bs.x = x - eps * h
+            Jm = np.sum(vgradgrad * bs.d2B_by_dXdX())
+            err_new = abs((Jp - Jm) / (2 * eps) - dJ_dh)
+            assert err_new < 0.3 * err
+            err = err_new
+        assert err < 1e-4 * abs(dJ_dh)
+
     def subtest_biotsavart_dBdX_taylortest(self, idx):
         curve = get_curve()
         coil = Coil(curve, Current(1e4))
