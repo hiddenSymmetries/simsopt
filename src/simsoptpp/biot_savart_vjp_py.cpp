@@ -133,3 +133,16 @@ void biot_savart_vector_potential_vjp_graph(Array& points, vector<Array>& gammas
         }
     }
 }
+
+void biot_savart_d2B_vjp_graph(Array& points, vector<Array>& gammas, vector<Array>& dgamma_by_dphis, vector<double>& currents, Array& vgradgrad, vector<Array>& res_gamma, vector<Array>& res_dgamma_by_dphi) {
+    if(vgradgrad.dimension() != 4 || vgradgrad.shape(0) != points.shape(0) || vgradgrad.shape(1) != 3 || vgradgrad.shape(2) != 3 || vgradgrad.shape(3) != 3)
+        throw std::invalid_argument("vgradgrad needs to have shape (number of points, 3, 3, 3)");
+    int num_coils = gammas.size();
+    #pragma omp parallel for
+    for(int i=0; i<num_coils; i++) {
+        biot_savart_d2B_vjp_kernel<Array>(points, gammas[i], dgamma_by_dphis[i], vgradgrad, res_gamma[i], res_dgamma_by_dphi[i]);
+        double fak = (currents[i] * MU0_OVER_4PI/gammas[i].shape(0));
+        res_gamma[i] *= fak;
+        res_dgamma_by_dphi[i] *= fak;
+    }
+}
