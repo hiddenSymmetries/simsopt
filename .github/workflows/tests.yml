@@ -203,6 +203,7 @@ jobs:
         coverage run --source=simsopt -m unittest discover -t tests -v -s tests/geo
         coverage run --source=simsopt -m unittest discover -t tests -v -s tests/mhd
         coverage run --source=simsopt -m unittest discover -t tests -v -s tests/objectives
+        coverage run --source=simsopt -m unittest discover -t tests -v -s tests/simsopt_jax
         coverage run --source=simsopt -m unittest discover -t tests -v -s tests/solve
         coverage run --source=simsopt -m unittest discover -t tests -v -s tests/util
 

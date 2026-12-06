@@ -11,6 +11,7 @@ Subpackages
    simsopt.configs
    simsopt.field
    simsopt.geo
+   simsopt.jax
    simsopt.mhd
    simsopt.objectives
    simsopt.solve

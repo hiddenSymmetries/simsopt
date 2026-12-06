@@ -211,6 +211,7 @@ jobs:
       if: contains(matrix.test-type, 'unit')
       run: |
         coverage run --source=simsopt -m unittest discover -t tests -v -s tests/geo
+        coverage run --source=simsopt -m unittest discover -t tests -v -s tests/simsopt_jax
         coverage run --source=simsopt -m unittest discover -t tests -v -s tests/field
         coverage run --source=simsopt -m unittest discover -t tests -v -s tests/configs
         coverage run --source=simsopt -m unittest discover -t tests -v -s tests/core
