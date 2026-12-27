@@ -1,3 +1,6 @@
+import os
+import subprocess
+import sys
 import unittest
 from unittest import mock
 
@@ -138,6 +141,36 @@ class JitWrapperTests(unittest.TestCase):
         # Allow roundoff-level differences across JAX transformations and backends.
         np.testing.assert_allclose(jax.grad(g)(x), 3 * x ** 2, rtol=1e-14, atol=0)
         np.testing.assert_allclose(jit(lambda x: jax.grad(g)(x))(x), 3 * x ** 2, rtol=1e-14, atol=0)
+
+    def test_cpu_default_only_when_unconfigured(self):
+        """Importing ``simsopt.geo.jit`` defaults to CPU only when JAX is unconfigured."""
+        base_env = {
+            k: v for k, v in os.environ.items()
+            if k not in ("JAX_PLATFORMS", "JAX_PLATFORM_NAME", "JAX_DEFAULT_DEVICE")
+        }
+        report = "print(repr((jax.config.values['jax_platforms'] or '', jax.config.values['jax_platform_name'])))"
+        direct_import = f"import jax, simsopt.geo.jit; {report}"
+        scoped_import = (
+            "import jax\n"
+            "with jax.default_device(jax.devices('cpu')[0]):\n"
+            "    import simsopt.geo.jit\n"
+            f"{report}"
+        )
+        cases = (
+            ("unconfigured", {}, direct_import, ("", "cpu")),
+            ("jax_platforms", {"JAX_PLATFORMS": "cpu"}, direct_import, ("cpu", "")),
+            # Keep DESC on NumPy so import-time checks do not try to init a GPU on CPU-only hosts.
+            ("jax_platform_name", {"JAX_PLATFORM_NAME": "gpu", "DESC_BACKEND": "numpy"}, direct_import, ("", "gpu")),
+            ("jax_default_device", {}, scoped_import, ("", "")),
+        )
+        for name, extra_env, code, expected in cases:
+            with self.subTest(case=name):
+                out = subprocess.check_output(
+                    [sys.executable, "-c", code],
+                    env={**base_env, **extra_env},
+                    text=True,
+                )
+                self.assertEqual(out.splitlines()[-1], repr(expected))
 
 
 if __name__ == "__main__":
