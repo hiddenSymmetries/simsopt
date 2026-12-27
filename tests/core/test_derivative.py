@@ -337,3 +337,12 @@ class DerivativeTests(unittest.TestCase):
 
         dj1 = opt1.dfoo_vjp(np.ones(3))
         assert np.allclose(dj1(opt2), np.zeros((2, )))
+
+    def test_all_dofs_fixed(self):
+        """All-fixed Optimizable graphs return an empty float64 gradient instead of raising."""
+        opt = Opt(n=3)
+        derivative = opt.dfoo_vjp(np.ones(3))
+        opt.fix_all()
+        grad = derivative(opt)
+        np.testing.assert_array_equal(grad, np.zeros(0))
+        self.assertEqual(grad.dtype, np.float64)
