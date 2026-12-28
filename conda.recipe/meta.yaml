@@ -35,8 +35,8 @@ requirements:
   run:
     - python
     - numpy
-    - jax >=0.2.5
-    - jaxlib >=0.1.56
+    - jax >=0.4.31
+    - jaxlib >=0.4.31
     - scipy >=1.15
     - Deprecated >=1.2.10
     - monty >=2021.6.10 
