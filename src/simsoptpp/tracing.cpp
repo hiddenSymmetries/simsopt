@@ -383,7 +383,6 @@ solve(RHS rhs, typename RHS::State y, double tmax, double dt, double dtmax, doub
     }
     double phi_current;
     boost::math::tools::eps_tolerance<double> roottol(-int(std::log2(tol)));
-    uintmax_t rootmaxit = 200;
     State temp;
     do {
         res.push_back(join<1, RHS::Size>({t}, y));
@@ -413,6 +412,7 @@ solve(RHS rhs, typename RHS::State y, double tmax, double dt, double dtmax, doub
                     }
                     return diff;
                 };
+                uintmax_t rootmaxit = 200;
                 auto root = toms748_solve(rootfun, tlast, tcurrent, phi_last - phi_shift, phi_current - phi_shift, roottol, rootmaxit);
                 double f0 = rootfun(root.first);
                 double f1 = rootfun(root.second);
